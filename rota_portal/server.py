@@ -9,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from config import DEFAULT_ASSIGNABLE_MEMBERS, PORT, ROTATION_NAME, SCHEDULE_NAME, TEAM_MEMBERS
+from config import DEFAULT_ASSIGNABLE_MEMBERS, HOST, PORT, ROTATION_NAME, SCHEDULE_NAME, TEAM_MEMBERS
 from opsgenie_client import (
     OpsgenieError,
     OverrideRequest,
@@ -22,6 +22,22 @@ from schedule_engine import team_payload
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
+MOBILE_PAGE = ROOT.parent / "mobile_html" / "index.html"
+
+
+def send_cors(handler: BaseHTTPRequestHandler) -> None:
+    handler.send_header("Access-Control-Allow-Origin", "*")
+    handler.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+    handler.send_header("Access-Control-Allow-Headers", "Content-Type")
+    handler.send_header("Access-Control-Max-Age", "600")
+
+
+def is_inside(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+    except ValueError:
+        return False
+    return True
 
 
 def json_response(handler: BaseHTTPRequestHandler, status: HTTPStatus, payload: dict) -> None:
@@ -29,6 +45,7 @@ def json_response(handler: BaseHTTPRequestHandler, status: HTTPStatus, payload: 
     handler.send_response(status.value)
     handler.send_header("Content-Type", "application/json")
     handler.send_header("Content-Length", str(len(body)))
+    send_cors(handler)
     handler.end_headers()
     handler.wfile.write(body)
 
@@ -219,6 +236,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         json_response(self, HTTPStatus.NOT_FOUND, {"error": "not found"})
 
+    def do_OPTIONS(self) -> None:
+        self.send_response(HTTPStatus.NO_CONTENT.value)
+        send_cors(self)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def handle_month(self, query_string: str) -> None:
         try:
             year, month = parse_year_month(parse_qs(query_string))
@@ -329,20 +352,26 @@ class Handler(BaseHTTPRequestHandler):
             json_response(self, HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
 
     def handle_static(self, path: str) -> None:
-        if path in ("", "/"):
+        if path in ("/mobile", "/mobile/"):
+            file_path = MOBILE_PAGE
+            allowed_root = MOBILE_PAGE.parent
+        elif path in ("", "/"):
             file_path = STATIC / "index.html"
+            allowed_root = STATIC
         else:
             requested = path.lstrip("/")
             file_path = STATIC / requested
+            allowed_root = STATIC
         try:
             resolved = file_path.resolve()
-            if not str(resolved).startswith(str(STATIC.resolve())) or not resolved.is_file():
+            if not is_inside(resolved, allowed_root) or not resolved.is_file():
                 raise FileNotFoundError
             body = resolved.read_bytes()
             content_type = mimetypes.guess_type(str(resolved))[0] or "application/octet-stream"
             self.send_response(HTTPStatus.OK.value)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
+            send_cors(self)
             if resolved.suffix in {".html", ".js", ".css"}:
                 self.send_header("Cache-Control", "no-cache")
             self.end_headers()
@@ -352,9 +381,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"Rota portal listening on http://127.0.0.1:{PORT}")
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    print(f"Rota portal listening on http://{HOST}:{PORT}")
+    print("Mobile page route: /mobile")
     print(f"Opsgenie schedule: {SCHEDULE_NAME}, rotation: {ROTATION_NAME}")
+    if HOST in {"127.0.0.1", "::1", "localhost"}:
+        print("Phones on the LAN need a restart with ROTA_PORTAL_HOST=0.0.0.0")
     server.serve_forever()
 
 

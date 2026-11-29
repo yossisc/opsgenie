@@ -5,6 +5,7 @@ from pathlib import Path
 
 
 PORT = int(os.environ.get("ROTA_PORTAL_PORT", "17001"))
+HOST = os.environ.get("ROTA_PORTAL_HOST", "127.0.0.1")
 OPS_API_BASE = os.environ.get("OPSGENIE_API_BASE", "https://api.opsgenie.com").rstrip("/")
 OPS_API_KEY_FILE = Path(os.environ.get("OPSGENIE_API_KEY_FILE", "~/.config/ops_genie_api_key")).expanduser()
 SCHEDULE_NAME = os.environ.get("OPSGENIE_SCHEDULE_NAME", "GB-INFRA-Schedule")

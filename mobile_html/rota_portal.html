@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rota Portal">
+  <title>Opsgenie Rota Portal</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='16' width='64' height='64' fill='%23f97316'/%3E%3Crect x='16' y='18' width='32' height='28' rx='4' fill='white'/%3E%3Cpath d='M16 28h32' stroke='%23f97316' stroke-width='3'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --sky-100: #e0f2fe;
+      --sky-300: #7dd3fc;
+      --sky-400: #38bdf8;
+      --sky-500: #0ea5e9;
+      --sky-600: #0284c7;
+      --sky-800: #075985;
+      --amber-100: #fef3c7;
+      --amber-400: #fbbf24;
+      --orange-500: #f97316;
+      --emerald-600: #059669;
+      --rose-50: #fff1f2;
+      --rose-200: #fecdd3;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+      --safe-top: env(safe-area-inset-top);
+      --safe-bottom: env(safe-area-inset-bottom);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--slate-50);
+      color: var(--slate-800);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body.bulk-on { padding-bottom: calc(84px + var(--safe-bottom)); }
+    body.sheet-open { overflow: hidden; }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.48; }
+    button, .pill, .cell, .shift { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, select:focus-visible, .shift:focus-visible {
+      outline: 2px solid var(--sky-600);
+      outline-offset: 2px;
+    }
+    ::selection { background: #fde68a; color: #78350f; }
+    [hidden] { display: none !important; }
+
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--slate-200);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      padding-top: var(--safe-top);
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand h1 { margin: 0; font-size: 18px; line-height: 1.15; font-weight: 900; color: var(--slate-900); }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--slate-500); }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      flex: none;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(to top right, var(--amber-400), var(--orange-500));
+      box-shadow: 0 6px 14px rgba(249, 115, 22, 0.28);
+    }
+
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--slate-200);
+      background: var(--slate-100);
+      color: var(--slate-700);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .stat .sky { color: var(--sky-600); }
+    .stat .emerald { color: var(--emerald-600); }
+    .sep { color: #cbd5e1; font-weight: 400; }
+
+    .btn-rose, .btn-primary, .btn-ghost, .icon-btn {
+      border: 0;
+      border-radius: 12px;
+      min-height: 40px;
+      padding: 8px 12px;
+      font-weight: 800;
+    }
+    .btn-rose {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--rose-500);
+      color: white;
+      box-shadow: 0 6px 14px rgba(244, 63, 94, 0.28);
+    }
+    .btn-rose:active, .btn-primary:active, .icon-btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--sky-600); color: white; }
+    .btn-ghost, .icon-btn { background: white; color: var(--slate-700); border: 1px solid var(--slate-200); }
+    .icon-btn { width: 40px; padding: 0; }
+
+    .progress { height: 6px; background: var(--slate-100); }
+    .progress > div {
+      height: 6px;
+      width: 0;
+      background: linear-gradient(90deg, var(--amber-400), var(--sky-400), #10b981);
+      transition: width 0.3s ease;
+    }
+
+    main {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 12px 24px;
+      flex: 1;
+    }
+
+    .status {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--slate-200);
+      background: white;
+      color: var(--slate-600);
+      font-size: 13px;
+    }
+    .status.error { color: var(--rose-700); background: var(--rose-50); border-color: var(--rose-200); }
+
+    .card {
+      background: white;
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .connect h2 { margin: 0 0 6px; font-size: 20px; font-weight: 900; color: var(--slate-900); }
+    .connect p, .help { margin: 0 0 12px; color: var(--slate-500); font-size: 14px; }
+    .connect-actions { display: flex; flex-direction: column; gap: 8px; }
+
+    .field { display: grid; gap: 6px; margin: 0 0 12px; color: var(--slate-500); font-size: 13px; font-weight: 700; }
+    .field input, .field select, .month-nav input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      background: var(--slate-50);
+      color: var(--slate-900);
+      font-size: 16px;
+    }
+    .field input:focus, .field select:focus, .search input:focus, .month-nav input:focus {
+      outline: none;
+      background: white;
+      border-color: var(--sky-400);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: white;
+      border-radius: 24px;
+      padding: 18px 16px;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #4f46e5, #0284c7, #14b8a6);
+      box-shadow: 0 12px 24px rgba(3, 105, 161, 0.22);
+    }
+    .blob { position: absolute; border-radius: 999px; pointer-events: none; filter: blur(16px); }
+    .blob-a { width: 140px; height: 140px; right: -40px; top: -50px; background: rgba(251, 191, 36, 0.35); }
+    .blob-b { width: 150px; height: 150px; left: -50px; bottom: -60px; background: rgba(255, 255, 255, 0.14); }
+    .hero-body { position: relative; z-index: 1; }
+    .badge {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .hero h2 { margin: 0 0 6px; font-size: 26px; line-height: 1.15; font-weight: 900; }
+    .hero p { margin: 0 0 12px; color: #e0e7ff; font-size: 14px; }
+
+    .month-nav { display: flex; gap: 8px; }
+    .month-nav input { flex: 1; background: white; }
+    .month-nav .icon-btn { background: white; }
+
+    .search { position: relative; }
+    .search svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-400);
+    }
+    .search input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px 8px 36px;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      background: var(--slate-50);
+      font-size: 16px;
+    }
+
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--slate-100);
+      color: var(--slate-600);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .pill.active {
+      background: var(--sky-500);
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(14, 165, 233, 0.28);
+    }
+
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+    .swatch.member-nadav { background: #d97706; }
+    .swatch.member-dovid { background: #2563eb; }
+    .swatch.member-yossi { background: #dc2626; }
+    .swatch.member-gabi { background: #7c3aed; }
+    .swatch.member-eran { background: #ea580c; }
+    .swatch.member-avraham { background: #0891b2; }
+    .swatch.member-unassigned { background: #9ca3af; }
+    .swatch.member-other { background: #0f766e; }
+
+    .bulk-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      margin: 0;
+      color: var(--slate-900);
+      font-weight: 800;
+    }
+    .bulk-toggle input { width: 20px; height: 20px; accent-color: var(--sky-600); }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    .weekday {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      padding: 4px 0;
+    }
+    .cell {
+      min-height: 46px;
+      border: 0;
+      border-radius: 12px;
+      background: white;
+      color: var(--slate-800);
+      padding: 4px 0 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .cell.outside { color: var(--slate-400); background: #f8fafc; }
+    .cell.today {
+      background: var(--amber-100);
+      color: var(--rose-600);
+      font-weight: 900;
+      box-shadow: inset 0 0 0 2px var(--sky-600);
+    }
+    .cell .num { font-size: 13px; font-weight: 800; line-height: 1; }
+    .dots { display: flex; gap: 2px; min-height: 6px; }
+    .dots .swatch { width: 6px; height: 6px; border-radius: 99px; }
+
+    .day-card {
+      scroll-margin-top: calc(120px + env(safe-area-inset-top));
+      background: white;
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .day-card.today { border-color: var(--sky-300); box-shadow: inset 0 0 0 1px var(--amber-400); }
+    .day-card.flash { box-shadow: 0 0 0 3px var(--sky-400); }
+    .day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+    .day-dow { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--slate-500); }
+    .day-num { margin: 0; font-size: 22px; line-height: 1; font-weight: 900; }
+    .day-card.today .day-num { color: var(--rose-600); }
+    .chip {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--sky-800);
+      background: var(--sky-100);
+      border-radius: 999px;
+      padding: 4px 8px;
+    }
+
+    .shift {
+      scroll-margin-top: calc(190px + env(safe-area-inset-top));
+      width: 100%;
+      display: block;
+      text-align: left;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--slate-200);
+      border-left-width: 4px;
+      border-radius: 12px;
+      background: white;
+    }
+    .shift.selected { box-shadow: 0 0 0 2px #2563eb; }
+    .shift.type-override { box-shadow: inset 0 -2px 0 #2563eb; }
+    .shift.type-override.selected { box-shadow: 0 0 0 2px #2563eb, inset 0 -2px 0 #2563eb; }
+    .shift-top { display: flex; align-items: center; gap: 6px; }
+    .shift strong { font-size: 15px; }
+    .shift .time { display: block; margin-top: 2px; color: var(--slate-500); font-size: 13px; }
+    .kind {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--sky-800);
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .select-box {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      border: 2px solid #2563eb;
+      border-radius: 4px;
+      color: #2563eb;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-grid;
+      place-items: center;
+      background: white;
+    }
+    .quiet { margin: 0; color: var(--slate-500); font-size: 14px; }
+
+    .shift.member-nadav { background: #fef3c7; border-color: #fcd34d; border-left-color: #d97706; }
+    .shift.member-dovid { background: #dbeafe; border-color: #93c5fd; border-left-color: #2563eb; }
+    .shift.member-yossi { background: #fee2e2; border-color: #fca5a5; border-left-color: #dc2626; }
+    .shift.member-gabi { background: #ede9fe; border-color: #c4b5fd; border-left-color: #7c3aed; }
+    .shift.member-eran { background: #ffedd5; border-color: #fdba74; border-left-color: #ea580c; }
+    .shift.member-avraham { background: #cffafe; border-color: #67e8f9; border-left-color: #0891b2; }
+    .shift.member-unassigned {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+      border-left-color: #9ca3af;
+      border-style: dashed;
+      border-left-style: solid;
+    }
+    .shift.member-other { background: #ecfdf5; border-color: #a7f3d0; border-left-color: #0f766e; }
+
+    .empty { text-align: center; padding: 28px 12px 12px; }
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 10px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--slate-100);
+      color: var(--slate-400);
+    }
+    .empty h3 { margin: 0 0 4px; font-size: 18px; color: var(--slate-700); }
+    .empty p { margin: 0; color: var(--slate-500); font-size: 14px; }
+
+    footer {
+      margin-top: auto;
+      padding: 18px 16px calc(18px + var(--safe-bottom));
+      border-top: 1px solid var(--slate-200);
+      background: white;
+      text-align: center;
+      color: var(--slate-500);
+      font-size: 12px;
+    }
+    footer strong { display: block; margin-bottom: 2px; color: var(--slate-700); font-size: 13px; }
+
+    .bulk-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 12px calc(12px + var(--safe-bottom));
+      background: rgba(255, 255, 255, 0.96);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--slate-200);
+    }
+    .bulk-bar span { font-size: 13px; font-weight: 800; color: var(--slate-700); }
+    .bulk-bar .btn-primary { flex: 1; min-height: 44px; }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      max-height: min(88dvh, 720px);
+      overflow: auto;
+      background: white;
+      border-radius: 24px 24px 0 0;
+      padding: 8px 16px calc(16px + var(--safe-bottom));
+      box-shadow: 0 -16px 40px rgba(15, 23, 42, 0.18);
+    }
+    .grab {
+      width: 42px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--slate-200);
+      margin: 4px auto 10px;
+    }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sheet-head h2 { margin: 0; font-size: 18px; font-weight: 900; }
+    .summary {
+      white-space: pre-line;
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--slate-800);
+      font-size: 14px;
+    }
+    .segment { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .segment label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      background: var(--slate-50);
+      color: var(--slate-700);
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .segment label.on { background: var(--sky-100); border-color: var(--sky-300); color: var(--sky-800); }
+    .segment label.disabled { opacity: 0.45; }
+    .segment input { width: 18px; height: 18px; accent-color: var(--sky-600); }
+    .partial { display: none; gap: 8px; }
+    .partial.active { display: grid; }
+    .sheet-error {
+      margin: 8px 0 0;
+      color: var(--rose-700);
+      background: var(--rose-50);
+      border: 1px solid var(--rose-200);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .sheet-actions .btn-primary, .sheet-actions .btn-ghost { flex: 1; min-height: 44px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="5" width="18" height="16" rx="2" stroke="white" stroke-width="2"/>
+            <path d="M3 10h18M8 3v4M16 3v4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Opsgenie Rota Portal</h1>
+          <p id="subtitle">GB-INFRA-Schedule</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="stat">
+          <span>Periods <strong id="period-count" class="sky">0</strong></span>
+          <span class="sep">|</span>
+          <span>Overrides <strong id="override-count" class="emerald">0</strong></span>
+        </div>
+        <button id="refresh" class="btn-rose" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.2-5.8" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M21 4v6h-6" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Refresh
+        </button>
+        <button id="open-server" class="btn-ghost" type="button">Server</button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+  </header>
+
+  <main>
+    <p id="status" class="status" role="status">Loading on-call timeline...</p>
+
+    <section id="connect-card" class="card connect" hidden>
+      <h2>Connect to the rota portal</h2>
+      <p>This page reads and updates the same Opsgenie schedule as the web portal. Enter the address of the computer running it, for example <strong>http://10.0.0.8:17001</strong>.</p>
+      <label class="field">
+        Portal address
+        <input id="api-base" type="url" inputmode="url" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="http://10.0.0.8:17001">
+      </label>
+      <div class="connect-actions">
+        <button id="save-base" class="btn-primary" type="button">Save and load</button>
+        <button id="use-origin" class="btn-ghost" type="button" hidden>Use this page's server</button>
+        <button id="connect-close" class="btn-ghost" type="button" hidden>Close</button>
+      </div>
+      <p class="help">On the Mac, start the portal with <strong>ROTA_PORTAL_HOST=0.0.0.0</strong> so phones on the same Wi-Fi can reach it. Opening <strong>/mobile</strong> on that server skips this step.</p>
+    </section>
+
+    <section class="hero">
+      <div class="blob blob-a"></div>
+      <div class="blob blob-b"></div>
+      <div class="hero-body">
+        <span class="badge">Opsgenie Final timeline</span>
+        <h2 id="month-title">This month</h2>
+        <p>Tap a shift to override it. Turn on multiple shifts to override several periods together.</p>
+        <div class="month-nav">
+          <button id="prev-month" class="icon-btn" type="button" aria-label="Previous month">‹</button>
+          <input id="month-picker" type="month" aria-label="Choose month">
+          <button id="next-month" class="icon-btn" type="button" aria-label="Next month">›</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="schedule" hidden>
+      <section class="card">
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <input id="search" type="search" placeholder="Search name or time" enterkeyhint="search">
+        </div>
+        <div id="pills" class="pills" style="margin-top:12px"></div>
+        <label class="bulk-toggle">
+          <input id="bulk-mode" type="checkbox">
+          Multiple shifts override
+        </label>
+      </section>
+
+      <div id="calendar" class="calendar"></div>
+      <div id="agenda"></div>
+
+      <div id="no-results" class="empty" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+            <path d="M9.5 9a2.5 2.5 0 1 1 3.2 2.4c-.8.3-1.2.8-1.2 1.6V14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="17" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <h3>No matching shifts</h3>
+        <p>Try another name, or choose All.</p>
+      </div>
+      <div id="no-periods" class="empty" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/>
+            <path d="M3 10h18" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+        <h3>No on-call periods</h3>
+        <p>Opsgenie returned no Final timeline rows for this month.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <strong>Opsgenie Rota Portal</strong>
+    Final on-call timeline, same overrides as the web portal.
+  </footer>
+
+  <div id="bulk-bar" class="bulk-bar" hidden>
+    <span id="bulk-count">0 periods</span>
+    <button id="open-bulk" class="btn-primary" type="button" disabled>Override selected</button>
+  </div>
+
+  <div id="backdrop" class="backdrop" hidden></div>
+  <section id="override-sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <div class="grab" aria-hidden="true"></div>
+    <form id="override-form" autocomplete="off">
+      <div class="sheet-head">
+        <h2 id="dialog-title">Override shift</h2>
+        <button type="button" class="icon-btn" id="close-override" aria-label="Close">×</button>
+      </div>
+      <p id="shift-summary" class="summary"></p>
+      <label class="field">
+        New owner
+        <select id="member-select"></select>
+      </label>
+      <div class="segment" role="radiogroup" aria-label="Override length">
+        <label>
+          <input type="radio" name="mode" value="full" checked>
+          Full shift
+        </label>
+        <label>
+          <input type="radio" name="mode" value="partial">
+          Partial hours
+        </label>
+      </div>
+      <div id="partial-fields" class="partial">
+        <label class="field">
+          From
+          <input id="start-input" type="datetime-local">
+        </label>
+        <label class="field">
+          To
+          <input id="end-input" type="datetime-local">
+        </label>
+      </div>
+      <p id="sheet-error" class="sheet-error" hidden></p>
+      <div class="sheet-actions">
+        <button type="button" class="btn-ghost" id="cancel-override">Cancel</button>
+        <button id="submit-override" class="btn-primary" type="submit">Override</button>
+      </div>
+    </form>
+  </section>
+
+  <script>
+    const STORAGE_KEY = "rotaPortal.apiBase";
+    const LEGEND = ["Nadav", "Dovid", "Yossi", "Gabi", "Eran", "Avraham", "Unassigned"];
+    const MEMBER_COLORS = {
+      Yossi: "member-yossi",
+      Gabi: "member-gabi",
+      Nadav: "member-nadav",
+      Dovid: "member-dovid",
+      Eran: "member-eran",
+      Avraham: "member-avraham",
+      Unassigned: "member-unassigned",
+    };
+
+    const state = {
+      year: 0,
+      month: 0,
+      periods: [],
+      members: [],
+      defaultMembers: [],
+      selectedPeriod: null,
+      bulkMode: false,
+      selectedPeriodIds: new Set(),
+      memberFilter: "all",
+      query: "",
+      loaded: false,
+    };
+
+    const pageIsHttp = location.protocol === "http:" || location.protocol === "https:";
+    const calendar = document.querySelector("#calendar");
+    const agenda = document.querySelector("#agenda");
+    const pills = document.querySelector("#pills");
+    const monthPicker = document.querySelector("#month-picker");
+    const monthTitle = document.querySelector("#month-title");
+    const statusEl = document.querySelector("#status");
+    const subtitle = document.querySelector("#subtitle");
+    const schedule = document.querySelector("#schedule");
+    const connectCard = document.querySelector("#connect-card");
+    const urlInput = document.querySelector("#api-base");
+    const useOriginButton = document.querySelector("#use-origin");
+    const connectClose = document.querySelector("#connect-close");
+    const noResults = document.querySelector("#no-results");
+    const noPeriods = document.querySelector("#no-periods");
+    const periodCount = document.querySelector("#period-count");
+    const overrideCount = document.querySelector("#override-count");
+    const progressBar = document.querySelector("#progress-bar");
+    const bulkBar = document.querySelector("#bulk-bar");
+    const bulkCount = document.querySelector("#bulk-count");
+    const openBulkButton = document.querySelector("#open-bulk");
+    const bulkModeInput = document.querySelector("#bulk-mode");
+    const searchInput = document.querySelector("#search");
+    const overrideSheet = document.querySelector("#override-sheet");
+    const backdrop = document.querySelector("#backdrop");
+    const shiftSummary = document.querySelector("#shift-summary");
+    const memberSelect = document.querySelector("#member-select");
+    const partialFields = document.querySelector("#partial-fields");
+    const startInput = document.querySelector("#start-input");
+    const endInput = document.querySelector("#end-input");
+    const dialogTitle = document.querySelector("#dialog-title");
+    const sheetError = document.querySelector("#sheet-error");
+    const submitButton = document.querySelector("#submit-override");
+    const refreshButton = document.querySelector("#refresh");
+
+    let pendingScrollToday = false;
+
+    function currentYearMonth() {
+      const now = new Date();
+      return { year: now.getFullYear(), month: now.getMonth() + 1 };
+    }
+
+    function syncToCurrentMonth() {
+      const current = currentYearMonth();
+      state.year = current.year;
+      state.month = current.month;
+    }
+
+    function pad(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function msToLocalInput(ms) {
+      const date = new Date(ms);
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function dateKeyFromDate(date) {
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function localInputToIsoZ(value) {
+      const date = new Date(value);
+      return date.toISOString().replace(/\.\d{3}Z$/, "Z");
+    }
+
+    function msToIsoZ(ms) {
+      return new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
+    }
+
+    function formatLocalTime(ms) {
+      const date = new Date(ms);
+      return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function monthLabel(year, month) {
+      return new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1));
+    }
+
+    function formatTime(value) {
+      return new Intl.DateTimeFormat("en", {
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(new Date(value));
+    }
+
+    function storedBase() {
+      return (localStorage.getItem(STORAGE_KEY) || "").trim().replace(/\/$/, "");
+    }
+
+    function resolvedBase() {
+      const stored = storedBase();
+      if (stored) return stored;
+      if (pageIsHttp) return location.origin;
+      return "";
+    }
+
+    function normalizeBase(value) {
+      const trimmed = value.trim();
+      if (!trimmed) return "";
+      let url;
+      try {
+        url = new URL(trimmed);
+      } catch (error) {
+        throw new Error("Use a full address, for example http://10.0.0.8:17001");
+      }
+      if (url.protocol !== "http:" && url.protocol !== "https:") {
+        throw new Error("Portal address must start with http:// or https://");
+      }
+      return url.origin;
+    }
+
+    function apiUrl(path) {
+      return `${resolvedBase()}${path}`;
+    }
+
+    function setStatus(message, error) {
+      statusEl.textContent = message;
+      statusEl.classList.toggle("error", Boolean(error));
+    }
+
+    function setSheetError(message) {
+      sheetError.hidden = !message;
+      sheetError.textContent = message || "";
+    }
+
+    function setSaving(saving) {
+      submitButton.disabled = saving;
+      submitButton.textContent = saving ? "Saving..." : "Override";
+    }
+
+    function showConnect(show) {
+      connectCard.hidden = !show;
+      connectClose.hidden = !show || !state.loaded;
+      useOriginButton.hidden = !pageIsHttp;
+    }
+
+    function memberClass(name) {
+      return MEMBER_COLORS[name] || "member-other";
+    }
+
+    function typeLabel(type) {
+      if (type === "override") return "Override";
+      if (type === "historical") return "Historical";
+      if (type === "default") return "Base rotation";
+      return type || "On-call";
+    }
+
+    async function fetchJson(url, options) {
+      let response;
+      try {
+        response = await fetch(url, options);
+      } catch (error) {
+        throw new Error("Failed to reach the portal. Check the address and Wi-Fi.");
+      }
+      const text = await response.text();
+      let payload = {};
+      if (text) {
+        try {
+          payload = JSON.parse(text);
+        } catch (error) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+      }
+      if (Array.isArray(payload.results)) return payload;
+      if (!response.ok || payload.ok === false) {
+        throw new Error(payload.error || `HTTP ${response.status}`);
+      }
+      return payload;
+    }
+
+    function dayBounds(dateKey) {
+      const start = new Date(`${dateKey}T00:00:00`);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 1);
+      return { start: start.getTime(), end: end.getTime() };
+    }
+
+    function overlapsDay(item, dateKey) {
+      const bounds = dayBounds(dateKey);
+      return Date.parse(item.end) > bounds.start && Date.parse(item.start) < bounds.end;
+    }
+
+    function periodsForDate(dateKey) {
+      return state.periods
+        .filter((period) => overlapsDay(period, dateKey))
+        .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+    }
+
+    function clippedTimeLabel(item, dateKey) {
+      const bounds = dayBounds(dateKey);
+      const start = Math.max(Date.parse(item.start), bounds.start);
+      const end = Math.min(Date.parse(item.end), bounds.end);
+      const endLabel = end === bounds.end ? "24:00" : formatLocalTime(end);
+      return `${formatLocalTime(start)}-${endLabel}`;
+    }
+
+    function dayScopedOverrideRange(period, dateKey) {
+      const periodStart = Date.parse(period.start);
+      const periodEnd = Date.parse(period.end);
+      const bounds = dayBounds(dateKey);
+      const dayMs = 24 * 60 * 60 * 1000;
+      let best = null;
+      let bestOverlap = -1;
+      for (let chunkStart = periodStart; chunkStart < periodEnd; chunkStart += dayMs) {
+        const chunkEnd = Math.min(chunkStart + dayMs, periodEnd);
+        const overlap = Math.min(chunkEnd, bounds.end) - Math.max(chunkStart, bounds.start);
+        if (overlap > bestOverlap) {
+          bestOverlap = overlap;
+          best = { startMs: chunkStart, endMs: chunkEnd };
+        }
+      }
+      if (!best || bestOverlap <= 0) {
+        return {
+          startMs: Math.max(periodStart, bounds.start),
+          endMs: Math.min(periodEnd, bounds.end),
+        };
+      }
+      return best;
+    }
+
+    function matchesFilter(period, dateKey) {
+      if (state.memberFilter !== "all" && period.member !== state.memberFilter) return false;
+      const query = state.query.trim().toLowerCase();
+      if (!query) return true;
+      const haystack = [
+        period.member,
+        clippedTimeLabel(period, dateKey),
+        typeLabel(period.type),
+        formatTime(period.start),
+        formatTime(period.end),
+      ].join(" ").toLowerCase();
+      return haystack.includes(query);
+    }
+
+    function visiblePeriods(dateKey) {
+      return periodsForDate(dateKey).filter((period) => matchesFilter(period, dateKey));
+    }
+
+    function gridDays() {
+      const first = new Date(state.year, state.month - 1, 1);
+      const start = new Date(first);
+      start.setDate(1 - first.getDay());
+      return Array.from({ length: 42 }, (_, index) => {
+        const day = new Date(start);
+        day.setDate(start.getDate() + index);
+        return day;
+      });
+    }
+
+    function updateStats() {
+      const total = state.periods.length;
+      const overrides = state.periods.filter((period) => period.type === "override").length;
+      const assigned = state.periods.filter((period) => period.member !== "Unassigned").length;
+      periodCount.textContent = String(total);
+      overrideCount.textContent = String(overrides);
+      progressBar.style.width = `${total ? Math.round((assigned / total) * 100) : 0}%`;
+    }
+
+    function updateBulkControls() {
+      const count = state.selectedPeriodIds.size;
+      document.body.classList.toggle("bulk-on", state.bulkMode);
+      bulkBar.hidden = !state.bulkMode;
+      openBulkButton.disabled = count === 0;
+      openBulkButton.textContent = count ? `Override selected (${count})` : "Override selected";
+      bulkCount.textContent = count === 1 ? "1 period" : `${count} periods`;
+    }
+
+    function renderMemberOptions(defaults) {
+      const preferred = defaults || [];
+      const sorted = state.members
+        .map((member) => member.name)
+        .sort((a, b) => {
+          const ai = preferred.indexOf(a);
+          const bi = preferred.indexOf(b);
+          if (ai !== -1 || bi !== -1) return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+          return a.localeCompare(b);
+        });
+      memberSelect.replaceChildren();
+      sorted.forEach((name) => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        memberSelect.appendChild(option);
+      });
+    }
+
+    function syncPills() {
+      document.querySelectorAll(".pill").forEach((pill) => {
+        const active = pill.dataset.member === state.memberFilter;
+        pill.classList.toggle("active", active);
+        pill.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    function renderPills() {
+      const names = LEGEND.slice();
+      state.periods.forEach((period) => {
+        if (!names.includes(period.member)) names.push(period.member);
+      });
+      pills.replaceChildren();
+      names.unshift("all");
+      names.forEach((name) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "pill";
+        button.dataset.member = name;
+        if (name !== "all") {
+          const swatch = document.createElement("span");
+          swatch.className = `swatch ${memberClass(name)}`;
+          button.appendChild(swatch);
+        }
+        button.appendChild(document.createTextNode(name === "all" ? "All" : name));
+        button.addEventListener("click", () => {
+          state.memberFilter = name;
+          syncPills();
+          renderViews();
+        });
+        pills.appendChild(button);
+      });
+      syncPills();
+    }
+
+    function renderCalendar() {
+      calendar.replaceChildren();
+      ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach((label) => {
+        const cell = document.createElement("div");
+        cell.className = "weekday";
+        cell.textContent = label;
+        calendar.appendChild(cell);
+      });
+      const todayKey = dateKeyFromDate(new Date());
+      gridDays().forEach((day) => {
+        const dateKey = dateKeyFromDate(day);
+        const inMonth = day.getMonth() === state.month - 1;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `cell${inMonth ? "" : " outside"}${dateKey === todayKey ? " today" : ""}`;
+        button.dataset.dateKey = dateKey;
+        const num = document.createElement("span");
+        num.className = "num";
+        num.textContent = String(day.getDate());
+        const dots = document.createElement("span");
+        dots.className = "dots";
+        const seen = [];
+        visiblePeriods(dateKey).forEach((period) => {
+          if (seen.includes(period.member) || seen.length >= 4) return;
+          seen.push(period.member);
+          const dot = document.createElement("span");
+          dot.className = `swatch ${memberClass(period.member)}`;
+          dots.appendChild(dot);
+        });
+        button.append(num, dots);
+        button.addEventListener("click", () => {
+          const target = document.getElementById(`day-${dateKey}`);
+          if (!target) return;
+          scrollToCard(target, "smooth");
+          target.classList.add("flash");
+          window.setTimeout(() => target.classList.remove("flash"), 1200);
+        });
+        calendar.appendChild(button);
+      });
+    }
+
+    function renderAgenda() {
+      agenda.replaceChildren();
+      const filtering = state.memberFilter !== "all" || state.query.trim() !== "";
+      const todayKey = dateKeyFromDate(new Date());
+      let shown = 0;
+      if (filtering || state.periods.length > 0) {
+        gridDays().forEach((day) => {
+          const dateKey = dateKeyFromDate(day);
+          const inMonth = day.getMonth() === state.month - 1;
+          const periods = visiblePeriods(dateKey);
+          if (!inMonth && periods.length === 0) return;
+          if (inMonth && filtering && periods.length === 0) return;
+          shown += 1;
+          const card = document.createElement("article");
+          card.className = `day-card${dateKey === todayKey ? " today" : ""}${inMonth ? "" : " outside"}`;
+          card.id = `day-${dateKey}`;
+          const head = document.createElement("div");
+          head.className = "day-head";
+          const titles = document.createElement("div");
+          const dow = document.createElement("p");
+          dow.className = "day-dow";
+          dow.textContent = new Intl.DateTimeFormat("en", { weekday: "short" }).format(day);
+          const num = document.createElement("p");
+          num.className = "day-num";
+          num.textContent = String(day.getDate());
+          titles.append(dow, num);
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          if (dateKey === todayKey) chip.textContent = "Today";
+          else if (!inMonth) chip.textContent = "Adjacent";
+          else chip.textContent = new Intl.DateTimeFormat("en", { month: "short" }).format(day);
+          head.append(titles, chip);
+          card.appendChild(head);
+          if (periods.length === 0) {
+            const quiet = document.createElement("p");
+            quiet.className = "quiet";
+            quiet.textContent = "No on-call";
+            card.appendChild(quiet);
+          }
+          periods.forEach((period) => {
+            const selected = state.selectedPeriodIds.has(period.id);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = `shift oncall ${memberClass(period.member)} type-${period.type}${selected ? " selected" : ""}`;
+            const top = document.createElement("span");
+            top.className = "shift-top";
+            if (state.bulkMode) {
+              const box = document.createElement("span");
+              box.className = "select-box";
+              box.textContent = selected ? "✓" : "";
+              top.appendChild(box);
+            }
+            const name = document.createElement("strong");
+            name.textContent = period.member;
+            const kind = document.createElement("span");
+            kind.className = "kind";
+            kind.textContent = typeLabel(period.type);
+            top.append(name, kind);
+            const time = document.createElement("span");
+            time.className = "time";
+            time.textContent = clippedTimeLabel(period, dateKey);
+            button.append(top, time);
+            button.addEventListener("click", () => {
+              if (state.bulkMode) togglePeriodSelection(period.id);
+              else openSinglePeriodDialog(period, dateKey);
+            });
+            card.appendChild(button);
+          });
+          agenda.appendChild(card);
+        });
+      }
+      noResults.hidden = !filtering || shown > 0;
+      noPeriods.hidden = filtering || state.periods.length > 0;
+      maybeScrollToday();
+    }
+
+    function scrollToCard(card, behavior) {
+      const headerHeight = document.querySelector(".top").getBoundingClientRect().height;
+      const top = window.scrollY + card.getBoundingClientRect().top - headerHeight - 8;
+      window.scrollTo({ top: Math.max(0, top), behavior: behavior || "auto" });
+    }
+
+    function maybeScrollToday() {
+      if (!pendingScrollToday) return;
+      pendingScrollToday = false;
+      const card = document.getElementById(`day-${dateKeyFromDate(new Date())}`);
+      if (card) scrollToCard(card);
+    }
+
+    function renderViews() {
+      renderCalendar();
+      renderAgenda();
+      updateBulkControls();
+      updateStats();
+    }
+
+    function selectedPeriods() {
+      return state.periods.filter((period) => state.selectedPeriodIds.has(period.id));
+    }
+
+    function togglePeriodSelection(periodId) {
+      if (state.selectedPeriodIds.has(periodId)) state.selectedPeriodIds.delete(periodId);
+      else state.selectedPeriodIds.add(periodId);
+      renderViews();
+    }
+
+    function setOverrideMode(mode) {
+      document.querySelectorAll("input[name='mode']").forEach((radio) => {
+        if (radio.value === mode) radio.checked = true;
+        const label = radio.closest("label");
+        label.classList.toggle("on", radio.checked && !radio.disabled);
+        label.classList.toggle("disabled", radio.disabled);
+      });
+      partialFields.classList.toggle("active", mode === "partial");
+    }
+
+    function setModeEnabled(partialAllowed) {
+      document.querySelectorAll("input[name='mode']").forEach((radio) => {
+        radio.disabled = !partialAllowed && radio.value !== "full";
+      });
+    }
+
+    function openSheet() {
+      backdrop.hidden = false;
+      overrideSheet.hidden = false;
+      document.body.classList.add("sheet-open");
+      setSheetError("");
+      memberSelect.focus();
+    }
+
+    function closeShiftDialog() {
+      state.selectedPeriod = null;
+      overrideSheet.dataset.mode = "";
+      backdrop.hidden = true;
+      overrideSheet.hidden = true;
+      document.body.classList.remove("sheet-open");
+      setSheetError("");
+      setSaving(false);
+    }
+
+    function openSinglePeriodDialog(period, dateKey) {
+      state.selectedPeriod = period;
+      overrideSheet.dataset.mode = "single";
+      dialogTitle.textContent = "Override shift";
+      setModeEnabled(true);
+      const options = [...memberSelect.options].map((option) => option.value);
+      const defaultMember = options.find((name) => name !== period.member)
+        || (period.member !== "Unassigned" ? period.member : options[0])
+        || "Yossi";
+      if (options.includes(defaultMember)) memberSelect.value = defaultMember;
+      const periodStartMs = Date.parse(period.start);
+      const periodEndMs = Date.parse(period.end);
+      const scoped = dayScopedOverrideRange(period, dateKey);
+      const spansBeyondDay = scoped.startMs > periodStartMs || scoped.endMs < periodEndMs;
+      startInput.value = msToLocalInput(scoped.startMs);
+      endInput.value = msToLocalInput(scoped.endMs);
+      setOverrideMode(spansBeyondDay ? "partial" : "full");
+      shiftSummary.textContent = [
+        `${period.member} on-call (${typeLabel(period.type)})`,
+        `Full period: ${formatTime(period.start)} to ${formatTime(period.end)}`,
+        spansBeyondDay
+          ? `Selected day window: ${formatTime(msToIsoZ(scoped.startMs))} to ${formatTime(msToIsoZ(scoped.endMs))}`
+          : null,
+      ].filter(Boolean).join("\n");
+      openSheet();
+    }
+
+    function openBulkShiftDialog() {
+      const periods = selectedPeriods();
+      if (!periods.length) return;
+      state.selectedPeriod = null;
+      overrideSheet.dataset.mode = "bulk";
+      dialogTitle.textContent = "Override selected";
+      setModeEnabled(false);
+      setOverrideMode("full");
+      const firstMember = periods.find((period) => period.member !== "Unassigned")?.member;
+      if (firstMember && [...memberSelect.options].some((option) => option.value === firstMember)) {
+        memberSelect.value = firstMember;
+      }
+      startInput.value = "";
+      endInput.value = "";
+      shiftSummary.textContent = [
+        `${periods.length} selected on-call periods`,
+        periods.slice(0, 5).map((period) => `${period.member}: ${formatTime(period.start)} to ${formatTime(period.end)}`).join("\n"),
+        periods.length > 5 ? `...and ${periods.length - 5} more` : "",
+      ].filter(Boolean).join("\n");
+      openSheet();
+    }
+
+    async function loadMonth() {
+      const base = resolvedBase();
+      monthTitle.textContent = monthLabel(state.year, state.month);
+      monthPicker.value = `${state.year}-${pad(state.month)}`;
+      if (!base) {
+        showConnect(true);
+        schedule.hidden = !state.loaded;
+        setStatus("Enter the rota portal address to load the schedule.", true);
+        return;
+      }
+      setStatus("Loading on-call timeline...");
+      refreshButton.disabled = true;
+      try {
+        const payload = await fetchJson(apiUrl(`/api/month?year=${state.year}&month=${state.month}`));
+        state.periods = payload.periods || [];
+        state.members = payload.teamMembers || [];
+        state.defaultMembers = payload.defaultAssignableMembers || [];
+        state.selectedPeriodIds.clear();
+        state.loaded = true;
+        subtitle.textContent = `${payload.scheduleName} / ${payload.rotationName} (Final)`;
+        renderMemberOptions(state.defaultMembers);
+        renderPills();
+        schedule.hidden = false;
+        showConnect(false);
+        renderViews();
+        if (payload.timelineError) {
+          setStatus(`Failed to load Opsgenie Final timeline: ${payload.timelineError}`, true);
+          return;
+        }
+        const assigned = state.periods.filter((period) => period.member !== "Unassigned").length;
+        const unassigned = state.periods.length - assigned;
+        const overrideTotal = state.periods.filter((period) => period.type === "override").length;
+        let note = `${monthLabel(state.year, state.month)}: ${state.periods.length} on-call periods from Opsgenie Final`;
+        if (overrideTotal) note += `, ${overrideTotal} overrides`;
+        if (unassigned) note += `, ${unassigned} unassigned`;
+        if (payload.overridesError) note += `. Override list sync failed: ${payload.overridesError}`;
+        setStatus(note, Boolean(payload.overridesError));
+      } catch (error) {
+        showConnect(true);
+        if (!state.loaded) schedule.hidden = true;
+        setStatus(error.message, true);
+      } finally {
+        refreshButton.disabled = false;
+      }
+    }
+
+    async function submitOverride(event) {
+      event.preventDefault();
+      setSheetError("");
+      if (overrideSheet.dataset.mode === "bulk") {
+        await submitBulkOverride();
+        return;
+      }
+      const period = state.selectedPeriod;
+      if (!period) return;
+      const mode = document.querySelector("input[name='mode']:checked").value;
+      const member = memberSelect.value;
+      const start = mode === "full" ? period.start : startInput.value;
+      const end = mode === "full" ? period.end : endInput.value;
+      if (mode === "partial" && (!start || !end)) {
+        const message = "Enter both start and end.";
+        setSheetError(message);
+        setStatus(message, true);
+        return;
+      }
+      const startIso = mode === "full" ? start : localInputToIsoZ(start);
+      const endIso = mode === "full" ? end : localInputToIsoZ(end);
+      if (Number.isNaN(Date.parse(startIso)) || Number.isNaN(Date.parse(endIso)) || Date.parse(endIso) <= Date.parse(startIso)) {
+        const message = "Override end must be after start.";
+        setSheetError(message);
+        setStatus(message, true);
+        return;
+      }
+      setSaving(true);
+      setStatus(`Creating ${mode} override for ${member}: ${formatTime(startIso)} to ${formatTime(endIso)}...`);
+      try {
+        const payload = await fetchJson(apiUrl("/api/override"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ member, start: startIso, end: endIso, partial: mode === "partial" }),
+        });
+        closeShiftDialog();
+        await loadMonth();
+        const carvedNote = payload.carved && payload.carved.length
+          ? ` (carved ${payload.carved.length} overlapping override${payload.carved.length === 1 ? "" : "s"})`
+          : "";
+        setStatus(`Override ${payload.operation} in Opsgenie: ${payload.alias} (${formatTime(startIso)} to ${formatTime(endIso)})${carvedNote}`);
+      } catch (error) {
+        setSaving(false);
+        setSheetError(error.message);
+        setStatus(error.message, true);
+      }
+    }
+
+    async function submitBulkOverride() {
+      const periods = selectedPeriods();
+      if (!periods.length) return;
+      const member = memberSelect.value;
+      setSaving(true);
+      setStatus(`Overriding ${periods.length} selected periods for ${member}...`);
+      try {
+        const payload = await fetchJson(apiUrl("/api/override-bulk"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            member,
+            shifts: periods.map((period) => ({ id: period.id, start: period.start, end: period.end })),
+          }),
+        });
+        const results = payload.results || [];
+        const okResults = results.filter((item) => item.ok);
+        const failed = results.length - okResults.length;
+        closeShiftDialog();
+        await loadMonth();
+        setStatus(`Bulk override finished: ${okResults.length} succeeded, ${failed} failed.`, failed > 0);
+      } catch (error) {
+        setSaving(false);
+        setSheetError(error.message);
+        setStatus(error.message, true);
+      }
+    }
+
+    function shiftMonth(delta) {
+      const date = new Date(state.year, state.month - 1 + delta, 1);
+      state.year = date.getFullYear();
+      state.month = date.getMonth() + 1;
+      const now = currentYearMonth();
+      pendingScrollToday = state.year === now.year && state.month === now.month;
+      loadMonth().catch((error) => setStatus(error.message, true));
+    }
+
+    function saveBase() {
+      let base = "";
+      try {
+        base = normalizeBase(urlInput.value);
+      } catch (error) {
+        setStatus(error.message, true);
+        return;
+      }
+      if (!base) {
+        setStatus("Enter the rota portal address to load the schedule.", true);
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, base);
+      urlInput.value = base;
+      loadMonth().catch((error) => setStatus(error.message, true));
+    }
+
+    document.querySelector("#prev-month").addEventListener("click", () => shiftMonth(-1));
+    document.querySelector("#next-month").addEventListener("click", () => shiftMonth(1));
+    document.querySelector("#refresh").addEventListener("click", () => {
+      loadMonth().catch((error) => setStatus(error.message, true));
+    });
+    document.querySelector("#override-form").addEventListener("submit", (event) => {
+      submitOverride(event).catch((error) => setStatus(error.message, true));
+    });
+    openBulkButton.addEventListener("click", openBulkShiftDialog);
+    bulkModeInput.addEventListener("change", () => {
+      state.bulkMode = bulkModeInput.checked;
+      if (!state.bulkMode) state.selectedPeriodIds.clear();
+      renderViews();
+    });
+    searchInput.addEventListener("input", () => {
+      state.query = searchInput.value;
+      renderCalendar();
+      renderAgenda();
+    });
+    monthPicker.addEventListener("change", () => {
+      const parts = monthPicker.value.split("-").map(Number);
+      if (!parts[0] || !parts[1]) return;
+      state.year = parts[0];
+      state.month = parts[1];
+      const now = currentYearMonth();
+      pendingScrollToday = state.year === now.year && state.month === now.month;
+      loadMonth().catch((error) => setStatus(error.message, true));
+    });
+    document.querySelectorAll("input[name='mode']").forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (radio.checked) setOverrideMode(radio.value);
+      });
+    });
+    document.querySelector("#close-override").addEventListener("click", closeShiftDialog);
+    document.querySelector("#cancel-override").addEventListener("click", closeShiftDialog);
+    backdrop.addEventListener("click", closeShiftDialog);
+    document.querySelector("#open-server").addEventListener("click", () => {
+      urlInput.value = storedBase() || (pageIsHttp ? location.origin : "");
+      showConnect(true);
+      scrollToCard(connectCard, "smooth");
+      urlInput.focus();
+    });
+    document.querySelector("#save-base").addEventListener("click", saveBase);
+    urlInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        saveBase();
+      }
+    });
+    useOriginButton.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      urlInput.value = location.origin;
+      loadMonth().catch((error) => setStatus(error.message, true));
+    });
+    connectClose.addEventListener("click", () => showConnect(false));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !overrideSheet.hidden) closeShiftDialog();
+    });
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      syncToCurrentMonth();
+      pendingScrollToday = true;
+      loadMonth().catch((error) => setStatus(error.message, true));
+    });
+
+    syncToCurrentMonth();
+    pendingScrollToday = true;
+    monthTitle.textContent = monthLabel(state.year, state.month);
+    monthPicker.value = `${state.year}-${pad(state.month)}`;
+    urlInput.value = storedBase() || (pageIsHttp ? location.origin : "");
+    renderPills();
+    if (!resolvedBase()) {
+      showConnect(true);
+      setStatus("Enter the rota portal address to load the schedule.", true);
+    } else {
+      loadMonth().catch((error) => setStatus(error.message, true));
+    }
+  </script>
+</body>
+</html>
