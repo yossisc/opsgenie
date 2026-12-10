@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+<title>On-call December 2026</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .sheet {
+    width: min(100%, 480px);
+    margin: 0 auto;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: rgba(248, 250, 252, 0.94);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    padding: calc(12px + env(safe-area-inset-top)) 8px 8px;
+  }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
+  .cal {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    padding: 8px;
+  }
+  .wd {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    padding-bottom: 2px;
+  }
+  .wd.we { color: #c2410c; }
+  .day {
+    min-height: 52px;
+    border-radius: 10px;
+    padding: 4px 1px 5px;
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .day.pad { background: transparent; }
+  .day .num { display: block; font-size: 13px; font-weight: 700; }
+  .day .who {
+    display: block;
+    margin-top: 2px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .day.today { outline: 2px solid #0284c7; outline-offset: 1px; }
+  [data-member="nadav"] { background: #fef3c7; }
+  [data-member="dovid"] { background: #dbeafe; }
+  [data-member="yossi"] { background: #fee2e2; }
+  [data-member="gabi"] { background: #ede9fe; }
+  [data-member="eran"] { background: #ffedd5; }
+  [data-member="avraham"] { background: #cffafe; }
+  [data-member="unassigned"] { background: #f3f4f6; }
+  [data-member="other"] { background: #ecfdf5; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0f172a; color: #e2e8f0; }
+    header { background: rgba(15, 23, 42, 0.94); }
+    .wd { color: #94a3b8; }
+    .day.pad { background: transparent; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <h1>December 2026</h1>
+  </header>
+  <div class="cal">
+    <div class="wd">Sun</div>
+    <div class="wd">Mon</div>
+    <div class="wd">Tue</div>
+    <div class="wd">Wed</div>
+    <div class="wd">Thu</div>
+    <div class="wd we">Fri</div>
+    <div class="wd we">Sat</div>
+    <div class="day pad"></div>
+    <div class="day pad"></div>
+    <div class="day" data-member="gabi" data-date="2026-12-01" data-who="Gabi"><span class="num">1</span><span class="who">Gabi</span></div>
+    <div class="day" data-member="gabi" data-date="2026-12-02" data-who="Gabi"><span class="num">2</span><span class="who">Gabi</span></div>
+    <div class="day" data-member="gabi" data-date="2026-12-03" data-who="Gabi"><span class="num">3</span><span class="who">Gabi</span></div>
+    <div class="day" data-member="yossi" data-date="2026-12-04" data-who="Yossi"><span class="num">4</span><span class="who">Yossi</span></div>
+    <div class="day" data-member="yossi" data-date="2026-12-05" data-who="Yossi"><span class="num">5</span><span class="who">Yossi</span></div>
+    <div class="day" data-member="eran" data-date="2026-12-06" data-who="Eran"><span class="num">6</span><span class="who">Eran</span></div>
+    <div class="day" data-member="eran" data-date="2026-12-07" data-who="Eran"><span class="num">7</span><span class="who">Eran</span></div>
+    <div class="day" data-member="dovid" data-date="2026-12-08" data-who="Dovid"><span class="num">8</span><span class="who">Dovid</span></div>
+    <div class="day" data-member="dovid" data-date="2026-12-09" data-who="Dovid"><span class="num">9</span><span class="who">Dovid</span></div>
+    <div class="day" data-member="yossi" data-date="2026-12-10" data-who="Yossi"><span class="num">10</span><span class="who">Yossi</span></div>
+    <div class="day" data-member="gabi" data-date="2026-12-11" data-who="Gabi"><span class="num">11</span><span class="who">Gabi</span></div>
+    <div class="day" data-member="gabi" data-date="2026-12-12" data-who="Gabi"><span class="num">12</span><span class="who">Gabi</span></div>
+    <div class="day" data-member="avraham" data-date="2026-12-13" data-who="Avraham"><span class="num">13</span><span class="who">Avraham</span></div>
+    <div class="day" data-member="avraham" data-date="2026-12-14" data-who="Avraham"><span class="num">14</span><span class="who">Avraham</span></div>
+    <div class="day" data-member="yossi" data-date="2026-12-15" data-who="Yossi"><span class="num">15</span><span class="who">Yossi</span></div>
+    <div class="day" data-member="yossi" data-date="2026-12-16" data-who="Yossi"><span class="num">16</span><span class="who">Yossi</span></div>
+    <div class="day" data-member="yossi" data-date="2026-12-17" data-who="Yossi"><span class="num">17</span><span class="who">Yossi</span></div>
+    <div class="day" data-member="eran" data-date="2026-12-18" data-who="Eran"><span class="num">18</span><span class="who">Eran</span></div>
+    <div class="day" data-member="eran" data-date="2026-12-19" data-who="Eran"><span class="num">19</span><span class="who">Eran</span></div>
+    <div class="day" data-member="gabi" data-date="2026-12-20" data-who="Gabi"><span class="num">20</span><span class="who">Gabi</span></div>
+    <div class="day" data-member="gabi" data-date="2026-12-21" data-who="Gabi"><span class="num">21</span><span class="who">Gabi</span></div>
+    <div class="day" data-member="eran" data-date="2026-12-22" data-who="Eran"><span class="num">22</span><span class="who">Eran</span></div>
+    <div class="day" data-member="eran" data-date="2026-12-23" data-who="Eran"><span class="num">23</span><span class="who">Eran</span></div>
+    <div class="day" data-member="eran" data-date="2026-12-24" data-who="Eran"><span class="num">24</span><span class="who">Eran</span></div>
+    <div class="day" data-member="avraham" data-date="2026-12-25" data-who="Avraham"><span class="num">25</span><span class="who">Avraham</span></div>
+    <div class="day" data-member="avraham" data-date="2026-12-26" data-who="Avraham"><span class="num">26</span><span class="who">Avraham</span></div>
+    <div class="day" data-member="dovid" data-date="2026-12-27" data-who="Dovid"><span class="num">27</span><span class="who">Dovid</span></div>
+    <div class="day" data-member="dovid" data-date="2026-12-28" data-who="Dovid"><span class="num">28</span><span class="who">Dovid</span></div>
+    <div class="day" data-member="avraham" data-date="2026-12-29" data-who="Avraham"><span class="num">29</span><span class="who">Avraham</span></div>
+    <div class="day" data-member="avraham" data-date="2026-12-30" data-who="Avraham"><span class="num">30</span><span class="who">Avraham</span></div>
+    <div class="day" data-member="avraham" data-date="2026-12-31" data-who="Avraham"><span class="num">31</span><span class="who">Avraham</span></div>
+    <div class="day pad"></div>
+    <div class="day pad"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var now = new Date();
+  var key = now.getFullYear() + "-"
+    + String(now.getMonth() + 1).padStart(2, "0") + "-"
+    + String(now.getDate()).padStart(2, "0");
+  var day = document.querySelector('.day[data-date="' + key + '"]');
+  if (day) day.classList.add("today");
+})();
+</script>
+</body>
+</html>
